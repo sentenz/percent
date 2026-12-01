@@ -68,7 +68,7 @@ skills-agent-update:
 
 # ─── Dependency Manager ──────────────────────────────────────────────────────────────────────────
 
-DEPENDENCY_IMAGE_RENOVATE ?= docker.io/renovate/renovate:44.264.1@sha256:35777dd4aa87beee05ba64c7728a2c5e3c70687fdb654909710bac93c697efd1
+DEPENDENCY_IMAGE_RENOVATE ?= docker.io/renovate/renovate:45.9.1@sha256:059ac44a64afaa8a31e686f444842453412c7176b06367eff0989adfcc1f4496
 
 ## Update project dependencies locally using Renovate and generate a report
 dependency-renovate-update:
