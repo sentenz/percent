@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.0.21](https://github.com/sentenz/percent/compare/v3.0.20...v3.0.21) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update golang.org/x/telemetry digest to 1402bdb ([#204](https://github.com/sentenz/percent/issues/204)) ([b5c557b](https://github.com/sentenz/percent/commit/b5c557b28b307589684e29e87f12e7cad8b784d5))
+
 ## [3.0.20](https://github.com/sentenz/percent/compare/v3.0.19...v3.0.20) (2026-11-23)
 
 ### Bug Fixes
