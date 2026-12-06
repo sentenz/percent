@@ -2,7 +2,7 @@ module github.com/sentenz/percent/v3
 
 go 1.26.0
 
-require golang.org/x/exp v0.0.0-20261121134650-e1094eeca1b5
+require golang.org/x/exp v0.0.0-20261204235906-32bfc6760be1
 
 require (
 	github.com/boumenot/gocover-cobertura v1.5.0
@@ -17,6 +17,6 @@ require (
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/telemetry v0.0.0-20261124234621-1402bdb29cb5 // indirect
-	golang.org/x/tools v0.53.0 // indirect
+	golang.org/x/telemetry v0.0.0-20261202151440-a64a06f94404 // indirect
+	golang.org/x/tools v0.53.1-0.20261126161324-9b1bd87ef490 // indirect
 )
