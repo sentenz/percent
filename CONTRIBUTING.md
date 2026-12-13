@@ -333,11 +333,9 @@ AI Agents are automated tools that assist in various development tasks such as c
 
 2. Usage and Instructions
 
-    - CI/CD
+    - Releases run on `main` and use the Go module tag format `vMAJOR.MINOR.PATCH`. After publication, Semantic-Release dispatches the SBOM workflow at the new tag with the repository's `GITHUB_TOKEN`. The workflow scans the CycloneDX and SPDX files, signs and verifies both with Sigstore, and attaches the files and verification bundles to the existing GitHub release.
 
-      ```yaml
-      uses: sentenz/actions/semantic-release@latest
-      ```
+    - To retry signing for an existing release that contains the workflow, run `gh workflow run trivy-sbom-sigstore.yml --ref <release-tag>` from the repository.
 
 ## 10. Update Manager
 

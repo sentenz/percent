@@ -1,38 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+
 name: TruffleHog
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
+
+permissions: {}
 
 jobs:
   trufflehog:
+    name: TruffleHog Secret Scanning
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
-      id-token: write
-      issues: write
-      pull-requests: write
-    defaults:
-      run:
-        shell: bash
     steps:
-      - name: Checkout
+      - name: Checkout (full history)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Run TruffleHog
-        id: trufflehog
-        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
-        continue-on-error: true
+      - name: Scan for secrets
+        uses: sentenz/actions/trufflehog@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
         with:
           path: ./
-          base: ${{ github.event.before }}
-          head: ${{ github.sha }}
-          extra_args: --debug
-
-      - name: Results Status
-        if: steps.trufflehog.outcome == 'failure'
-        run: exit 1
+          trufflehog-version: 3.100.1

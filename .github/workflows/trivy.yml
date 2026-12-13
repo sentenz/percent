@@ -24,6 +24,7 @@ jobs:
       - name: Run Trivy Filesystem Scan
         uses: sentenz/actions/trivy@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
         with:
+          exit-code: "1"
           scan-type: fs
           scan-target: "."
           format: sarif
@@ -33,6 +34,7 @@ jobs:
         if: always()
         uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
+          category: trivy-filesystem
           sarif_file: trivy-results.sarif
         continue-on-error: false
 
@@ -49,6 +51,7 @@ jobs:
       - name: Run Trivy Config Scan
         uses: sentenz/actions/trivy@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
         with:
+          exit-code: "1"
           scan-type: config
           scan-target: "."
           format: sarif
@@ -59,6 +62,7 @@ jobs:
         if: always()
         uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
+          category: trivy-configuration
           sarif_file: trivy-iac.sarif
         continue-on-error: false
 
@@ -115,6 +119,7 @@ jobs:
       - name: Scan SBOM for vulnerabilities
         uses: sentenz/actions/trivy@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
         with:
+          exit-code: "1"
           scan-type: sbom
           scan-target: sbom.cdx.json
         continue-on-error: false
@@ -131,6 +136,7 @@ jobs:
       - name: Run License Compliance Scan
         uses: sentenz/actions/trivy@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
         with:
+          exit-code: "1"
           scan-type: fs
           scan-target: "."
           scanners: license

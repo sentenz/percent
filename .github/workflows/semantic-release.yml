@@ -6,9 +6,12 @@ on:
   push:
     branches:
       - main
-      - next
-      - beta
-      - alpha
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   semantic-release:
@@ -18,47 +21,24 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-      id-token: write
+      actions: write
     steps:
       - name: Checkout (full history)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Run Semantic Release
         id: release
         uses: sentenz/actions/semantic-release@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          semantic-version: "25.0.3"
 
-      - name: Run SBOM Generation (CycloneDX)
+      - name: Start SBOM signing for the published tag
         if: steps.release.outputs.new-release-published == 'true'
-        uses: sentenz/actions/trivy@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
-        with:
-          scan-type: sbom-generate
-          scan-target: "."
-          format: cyclonedx
-          output: sbom.cdx.json
-          exit-code: "0"
-
-      - name: Run SBOM Generation (SPDX)
-        if: steps.release.outputs.new-release-published == 'true'
-        uses: sentenz/actions/trivy@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
-        with:
-          scan-type: sbom-generate
-          scan-target: "."
-          format: spdx-json
-          output: sbom.spdx.json
-          exit-code: "0"
-
-      - name: Publish SBOM artifacts
-        if: steps.release.outputs.new-release-published == 'true'
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          tag_name: ${{ steps.release.outputs.new-release-git-tag }}
-          files: |
-            sbom.cdx.json
-            sbom.spdx.json
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.new-release-git-tag }}
+        run: gh workflow run trivy-sbom-sigstore.yml --ref "$RELEASE_TAG"

@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0
+
+name: SBOM
+
+on:
+  # Semantic-release dispatches the published tag. The same tag can be selected for recovery.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sbom-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  sbom:
+    name: Generate, Scan, Sign and Publish
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Generate SBOM (CycloneDX)
+        uses: sentenz/actions/trivy@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
+        with:
+          exit-code: "0"
+          scan-type: sbom-generate
+          scan-target: "."
+          format: cyclonedx
+          output: sbom.cdx.json
+
+      - name: Generate SBOM (SPDX)
+        uses: sentenz/actions/trivy@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
+        with:
+          exit-code: "0"
+          scan-type: sbom-generate
+          scan-target: "."
+          format: spdx-json
+          output: sbom.spdx.json
+
+      - name: Scan SBOM (SPDX)
+        uses: sentenz/actions/trivy@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
+        with:
+          exit-code: "1"
+          scan-type: sbom
+          scan-target: sbom.spdx.json
+        continue-on-error: false
+
+      - name: Scan SBOM (CycloneDX)
+        uses: sentenz/actions/trivy@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
+        with:
+          exit-code: "1"
+          scan-type: sbom
+          scan-target: sbom.cdx.json
+        continue-on-error: false
+
+      - name: Sign and Verify Artifacts
+        uses: sentenz/actions/sigstore@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
+        with:
+          identity: ${{ github.server_url }}/${{ github.workflow_ref }}
+          files: |
+            sbom.cdx.json
+            sbom.spdx.json
+
+      - name: Publish Release Assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release upload "$RELEASE_TAG" --clobber \
+            sbom.cdx.json sbom.cdx.json.sigstore.json \
+            sbom.spdx.json sbom.spdx.json.sigstore.json
