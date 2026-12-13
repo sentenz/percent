@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Run Semgrep
-        uses: sentenz/actions/semgrep@5635c2cfa0b3fc472fea74ad835ed99cba180872 # 1.8.4
+        uses: sentenz/actions/semgrep@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
         with:
           config: "auto"
           metrics: "auto"
