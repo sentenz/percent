@@ -333,13 +333,13 @@ AI Agents are automated tools that assist in various development tasks such as c
 
 2. Usage and Instructions
 
+    - CI/CD
+      > [!NOTE]
+      > Pushing a `vMAJOR.MINOR.PATCH` tag starts the SBOM workflow. Semantic-Release on `main` uses `GITHUB_TOKEN`, so it explicitly dispatches the workflow after publishing the release.
+
     ```yaml 
     uses: sentenz/actions/semantic-release@latest 
     ```
-
-    > [!NOTE]
-    > Pushing a `vMAJOR.MINOR.PATCH` tag starts the SBOM workflow. Semantic-Release on `main` uses `GITHUB_TOKEN`, so it explicitly dispatches the workflow after publishing the release.
-
 
 ## 10. Update Manager
 
