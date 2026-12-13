@@ -335,7 +335,11 @@ AI Agents are automated tools that assist in various development tasks such as c
 
     - CI/CD
       > [!NOTE]
-      > Pushing a `vMAJOR.MINOR.PATCH` tag starts the SBOM workflow. Semantic-Release on `main` uses `GITHUB_TOKEN`, so it explicitly dispatches the workflow after publishing the release.
+      > Semantic-Release on `main` uses the repository Actions secret `RELEASE_TOKEN` so that pushing a `vMAJOR.MINOR.PATCH` tag starts the SBOM workflow implicitly. Configure a repository-scoped fine-grained PAT with Contents, Issues and Pull requests read/write permissions and an identity authorized to push release commits and tags before merging. The built-in `GITHUB_TOKEN` suppresses downstream tag-push runs.
+      >
+      > Release commits must not contain `[skip ci]`, because it can suppress tag workflows. The Semantic-Release job skips generated release commits via its job condition; other applicable checks may still execute.
+      >
+      > The SBOM job waits approximately five minutes for release publication, then retains signed SBOM artifacts if no release exists. For recovery after publication, run `gh workflow run trivy-sbom-sigstore.yml --ref <tag>` using the existing release tag.
 
       ```yaml 
       uses: sentenz/actions/semantic-release@latest 
