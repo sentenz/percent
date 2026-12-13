@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-name: Go Dev Container
+name: Dev Container
 
 on:
   pull_request:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Go development image
+    name: Dev Containers Action
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -26,12 +26,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Run Docker Build
-        uses: sentenz/actions/docker@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
+      - name: Build Go Dev Container
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
-          version: pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
-          context: .devcontainer/go
-          file: .devcontainer/go/Dockerfile
-          image-name: percent-devcontainer
-          platforms: linux/amd64
-          push: false
+          configFile: .devcontainer/go/devcontainer.json
+          push: never
