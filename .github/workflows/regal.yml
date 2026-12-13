@@ -20,4 +20,4 @@ jobs:
         uses: sentenz/actions/regal@87479ffb807f6a8e6b81ef86142883401cacaed2 # 1.8.6
         with:
           path: "./tests/policy"
-          regal-version: "latest"
+          regal-version: "0.43.0"
