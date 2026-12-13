@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.0.22](https://github.com/sentenz/percent/compare/v3.0.21...v3.0.22) (2026-12-13)
+
+### Bug Fixes
+
+* **deps:** update go dependencies ([#213](https://github.com/sentenz/percent/issues/213)) ([ca64cd8](https://github.com/sentenz/percent/commit/ca64cd8fc813a2a2a1bc60f59a22073d12e1f5a4))
+
 ## [3.0.21](https://github.com/sentenz/percent/compare/v3.0.20...v3.0.21) (2026-12-01)
 
 ### Bug Fixes
