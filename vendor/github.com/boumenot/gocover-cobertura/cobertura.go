@@ -59,10 +59,18 @@ type Line struct {
 // Lines is a slice of Line pointers, with some convenience methods
 type Lines []*Line
 
+// lineHitRate defines an empty set of measured lines as having zero coverage.
+func lineHitRate(covered, total int64) float32 {
+	if total == 0 {
+		return 0
+	}
+	return float32(covered) / float32(total)
+}
+
 // HitRate returns a float32 from 0.0 to 1.0 representing what fraction of lines
 // have hits
 func (lines *Lines) HitRate() (hitRate float32) {
-	return float32(lines.NumLinesWithHits()) / float32(len(*lines))
+	return lineHitRate(lines.NumLinesWithHits(), lines.NumLines())
 }
 
 // NumLines returns the number of lines
@@ -116,29 +124,23 @@ func (method Method) NumLinesWithHits() int64 {
 // HitRate returns a float32 from 0.0 to 1.0 representing what fraction of lines
 // have hits
 func (class Class) HitRate() float32 {
-	return float32(class.NumLinesWithHits()) / float32(class.NumLines())
+	return lineHitRate(class.NumLinesWithHits(), class.NumLines())
 }
 
 // NumLines returns the number of lines
-func (class Class) NumLines() (numLines int64) {
-	for _, method := range class.Methods {
-		numLines += method.NumLines()
-	}
-	return numLines
+func (class Class) NumLines() int64 {
+	return class.Lines.NumLines()
 }
 
 // NumLinesWithHits returns the number of lines with a hit count > 0
-func (class Class) NumLinesWithHits() (numLinesWithHits int64) {
-	for _, method := range class.Methods {
-		numLinesWithHits += method.NumLinesWithHits()
-	}
-	return numLinesWithHits
+func (class Class) NumLinesWithHits() int64 {
+	return class.Lines.NumLinesWithHits()
 }
 
 // HitRate returns a float32 from 0.0 to 1.0 representing what fraction of lines
 // have hits
 func (pkg Package) HitRate() float32 {
-	return float32(pkg.NumLinesWithHits()) / float32(pkg.NumLines())
+	return lineHitRate(pkg.NumLinesWithHits(), pkg.NumLines())
 }
 
 // NumLines returns the number of lines
@@ -160,7 +162,7 @@ func (pkg Package) NumLinesWithHits() (numLinesWithHits int64) {
 // HitRate returns a float32 from 0.0 to 1.0 representing what fraction of lines
 // have hits
 func (cov *Coverage) HitRate() float32 {
-	return float32(cov.NumLinesWithHits()) / float32(cov.NumLines())
+	return lineHitRate(cov.NumLinesWithHits(), cov.NumLines())
 }
 
 // NumLines returns the number of lines

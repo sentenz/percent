@@ -73,14 +73,14 @@ func convert(in io.Reader, out io.Writer, ignore *Ignore, pkgDir ...string) erro
 }
 
 // convertStrict is like convert but returns an error if any profiles
-// were skipped due to missing package/module information.
+// were skipped due to missing package/module information or source files.
 func convertStrict(in io.Reader, out io.Writer, ignore *Ignore, pkgDir ...string) error {
 	skipped, err := convertInternal(in, out, ignore, pkgDir...)
 	if err != nil {
 		return err
 	}
 	if skipped > 0 {
-		return fmt.Errorf("%d profile(s) skipped due to missing package/module information", skipped)
+		return fmt.Errorf("%d profile(s) skipped due to missing package/module information or source files", skipped)
 	}
 	return nil
 }
@@ -197,7 +197,8 @@ func (cov *Coverage) parseProfile(profile *Profile, pkgPkg *packages.Package, ig
 	fileName := profile.FileName[len(pkgPkg.Module.Path)+1:]
 	absFilePath, err := findAbsFilePath(pkgPkg, profile.FileName)
 	if err != nil {
-		return false, err
+		fmt.Fprintf(os.Stderr, "warning: skipping profile %s: %s; check matching build tags (GOFLAGS) and target GOOS/GOARCH\n", profile.FileName, err)
+		return true, nil
 	}
 
 	fset := token.NewFileSet()
@@ -210,7 +211,7 @@ func (cov *Coverage) parseProfile(profile *Profile, pkgPkg *packages.Package, ig
 		return false, err
 	}
 
-	if ignore.Match(fileName, data) {
+	if ignore.Match(profile.FileName, data) {
 		return false, nil
 	}
 
@@ -246,6 +247,7 @@ func (cov *Coverage) parseProfile(profile *Profile, pkgPkg *packages.Package, ig
 		fileName:           fileName,
 		fileData:           data,
 		classes:            make(map[string]*Class),
+		classBlocks:        make(map[*Class]map[int]bool),
 		pkg:                pkg,
 		profile:            profile,
 		validLines:         validVisitor.validLines,
@@ -275,6 +277,7 @@ type fileVisitor struct {
 	fileData           []byte
 	pkg                *Package
 	classes            map[string]*Class
+	classBlocks        map[*Class]map[int]bool
 	profile            *Profile
 	validLines         map[int]bool
 	ignoreNonCodeLines bool
@@ -284,10 +287,9 @@ func (v *fileVisitor) Visit(node ast.Node) ast.Visitor {
 	switch n := node.(type) {
 	case *ast.FuncDecl:
 		class := v.classForFunc(n)
-		method := v.methodFromNode(n, n.Name.Name)
+		method := v.methodFromNode(n, n.Name.Name, class)
 		method.LineRate = method.Lines.HitRate()
 		class.Methods = append(class.Methods, method)
-		class.Lines = append(class.Lines, method.Lines...)
 		class.LineRate = class.Lines.HitRate()
 		// Return nil to stop descent — all lines in the function body
 		// are already counted by methodFromNode using the Pos/End range.
@@ -300,19 +302,20 @@ func (v *fileVisitor) Visit(node ast.Node) ast.Visitor {
 				continue
 			}
 			for i, val := range vs.Values {
-				funcLit, isFuncLit := val.(*ast.FuncLit)
-				if !isFuncLit {
-					continue
-				}
 				name := vs.Names[i].Name
-				class := v.classForFunc(nil)
-				// Use the FuncLit node for Pos/End so the range covers
-				// the function body, not the entire var declaration.
-				method := v.methodFromNode(funcLit, name)
-				method.LineRate = method.Lines.HitRate()
-				class.Methods = append(class.Methods, method)
-				class.Lines = append(class.Lines, method.Lines...)
-				class.LineRate = class.Lines.HitRate()
+				ast.Inspect(val, func(node ast.Node) bool {
+					funcLit, ok := node.(*ast.FuncLit)
+					if !ok {
+						return true
+					}
+					class := v.classForFunc(nil)
+					method := v.methodFromNode(funcLit, name, class)
+					method.LineRate = method.Lines.HitRate()
+					class.Methods = append(class.Methods, method)
+					class.LineRate = class.Lines.HitRate()
+					// Nested closures are already covered by this range.
+					return false
+				})
 			}
 		}
 		return nil
@@ -322,7 +325,7 @@ func (v *fileVisitor) Visit(node ast.Node) ast.Visitor {
 
 // methodFromNode creates a Method by scanning coverage blocks that overlap
 // with the AST node's source range.
-func (v *fileVisitor) methodFromNode(n ast.Node, name string) *Method {
+func (v *fileVisitor) methodFromNode(n ast.Node, name string, class *Class) *Method {
 	method := &Method{Name: name}
 	method.Lines = []*Line{}
 
@@ -333,7 +336,7 @@ func (v *fileVisitor) methodFromNode(n ast.Node, name string) *Method {
 	endLine := end.Line
 	endCol := end.Column
 	// The blocks are sorted, so we can stop counting as soon as we reach the end of the relevant block.
-	for _, b := range v.profile.Blocks {
+	for index, b := range v.profile.Blocks {
 		if b.StartLine > endLine || (b.StartLine == endLine && b.StartCol >= endCol) {
 			// Past the end of the function.
 			break
@@ -342,9 +345,15 @@ func (v *fileVisitor) methodFromNode(n ast.Node, name string) *Method {
 			// Before the beginning of the function
 			continue
 		}
+		// A block can overlap multiple methods; count it only once per class.
+		addToClass := !v.classBlocks[class][index]
+		v.classBlocks[class][index] = true
 		for i := b.StartLine; i <= b.EndLine; i++ {
 			if !v.ignoreNonCodeLines || v.validLines[i] {
 				method.Lines.AddOrUpdateLine(i, int64(b.Count), v.profile.Mode)
+				if addToClass {
+					class.Lines.AddOrUpdateLine(i, int64(b.Count), v.profile.Mode)
+				}
 			}
 		}
 	}
@@ -372,6 +381,7 @@ func (v *fileVisitor) classForFunc(n *ast.FuncDecl) *Class {
 	if class == nil {
 		class = &Class{Name: className, Filename: v.fileName, Methods: []*Method{}, Lines: []*Line{}}
 		v.classes[className] = class
+		v.classBlocks[class] = make(map[int]bool)
 		v.pkg.Classes = append(v.pkg.Classes, class)
 	}
 	return class
