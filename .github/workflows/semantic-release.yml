@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
 
       - name: Run Semantic Release
-        uses: sentenz/actions/semantic-release@7c146d1d7ddad30627aeb8eebfa405701f65ba42 # 1.8.7
+        uses: sentenz/actions/semantic-release@19449c55304d697a51205cd3b469d90af1cc7698 # 1.8.8
         with:
           # PAT-authored tags trigger downstream push.tags workflows.
           github-token: ${{ secrets.RELEASE_TOKEN }}
