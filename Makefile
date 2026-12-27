@@ -68,7 +68,7 @@ skills-agent-update:
 
 # ─── Dependency Manager ──────────────────────────────────────────────────────────────────────────
 
-DEPENDENCY_IMAGE_RENOVATE ?= docker.io/renovate/renovate:45.43.3@sha256:fab392de1c58826eb735364d15ca774e17073e8e67ad0a850bda470b04af0bc9
+DEPENDENCY_IMAGE_RENOVATE ?= docker.io/renovate/renovate:45.54.1@sha256:b58e539b0be3e1f1189aabcb1157f1ab45a63f94318970fd1b59646dfa555c15
 
 ## Update project dependencies locally using Renovate and generate a report
 dependency-renovate-update:
@@ -454,7 +454,7 @@ sast-gitleaks-staged:
 	docker run --rm -v "${PWD}:/workspace" -w /workspace "$(SAST_IMAGE_GITLEAKS)" protect --redact --staged --source /workspace --report-format json --report-path logs/sast/gitleaks-protect.json 2>&1
 .PHONY: sast-gitleaks-staged
 
-SAST_IMAGE_TRUFFLEHOG ?= trufflesecurity/trufflehog:3.100.2@sha256:95a65156437eb1a8c5504806f2cea2052a2d0ca08d105a44eae22017fe979332
+SAST_IMAGE_TRUFFLEHOG ?= trufflesecurity/trufflehog:3.101.0@sha256:690ced359cf0dbb746e191ec3e418e0624aeb7af919944128137ce5220e0bdbf
 
 ## Scan local filesystem for leaked secrets using TruffleHog and generate a report
 sast-trufflehog-fs:
