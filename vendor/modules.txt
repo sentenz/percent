@@ -22,7 +22,7 @@ github.com/jstemmer/go-junit-report/v2/junit
 github.com/jstemmer/go-junit-report/v2/parser/gotest
 github.com/jstemmer/go-junit-report/v2/parser/gotest/internal/collector
 github.com/jstemmer/go-junit-report/v2/parser/gotest/internal/reader
-# golang.org/x/exp v0.0.0-20261218190411-d2ce13eaf1d9
+# golang.org/x/exp v0.0.0-20261221221335-b60be12c2001
 ## explicit; go 1.26.0
 golang.org/x/exp/constraints
 # golang.org/x/mod v0.44.0
@@ -45,7 +45,7 @@ golang.org/x/sync/errgroup
 # golang.org/x/sys v0.51.0
 ## explicit; go 1.26.0
 golang.org/x/sys/windows
-# golang.org/x/telemetry v0.0.0-20261218152845-530bf53207a7
+# golang.org/x/telemetry v0.0.0-20261221175618-fabedb13fb02
 ## explicit; go 1.26.0
 golang.org/x/telemetry
 golang.org/x/telemetry/counter
